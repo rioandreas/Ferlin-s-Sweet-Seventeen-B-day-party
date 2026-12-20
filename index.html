@@ -1,0 +1,906 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferlin's 17th Birthday — Sweet Seventeen Invitation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes, Playfair Display & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Tipografi & Latar Fullscreen Scrapbook Dot-Grid */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fff8fa;
+            background-image:
+                radial-gradient(rgba(194, 24, 91, 0.16) 1.2px, transparent 1.2px),
+                linear-gradient(180deg, #fff5f8 0%, #ffe8f0 45%, #fff8fa 100%);
+            background-size: 20px 20px, 100% 100%;
+            min-height: 100vh;
+            width: 100%;
+            color: #3d2c33;
+            overflow-x: hidden;
+        }
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+        .font-editorial {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Tekstur Kertas Dot-Grid Fullscreen untuk Layar Amplop */
+        .dot-grid-fullscreen {
+            background-color: #fff8fa;
+            background-image:
+                radial-gradient(rgba(194, 24, 91, 0.17) 1.25px, transparent 1.25px),
+                radial-gradient(circle at top center, #ffe1ec 0%, #fff8fa 65%);
+            background-size: 20px 20px, 100% 100%;
+        }
+
+        /* Aksen Emas & Shimmer */
+        .gold-text {
+            background: linear-gradient(90deg, #a67c00 0%, #d4af37 30%, #f7dc88 50%, #d4af37 70%, #a67c00 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: goldShimmer 4.5s linear infinite;
+        }
+        @keyframes goldShimmer {
+            to { background-position: 200% center; }
+        }
+        .scrapbook-divider {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #d4af37 25%, #f48fb1 50%, #d4af37 75%, transparent);
+        }
+
+        /* Stiker Scrapbook & Animasi Mengambang */
+        .sticker {
+            filter: drop-shadow(0 6px 12px rgba(136, 14, 79, 0.18));
+            transition: transform 0.3s ease;
+        }
+        .sticker:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+        .animate-float-slow {
+            animation: floatSlow 4.2s ease-in-out infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .vinyl-disc {
+            animation: spinSlow 4.2s linear infinite;
+            animation-play-state: paused;
+        }
+        .vinyl-disc.playing {
+            animation-play-state: running;
+        }
+
+        /* Denyut halus pada angka detik countdown */
+        @keyframes pulseSecond {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .pulse-second {
+            animation: pulseSecond 1s ease-in-out infinite;
+        }
+
+        /* Amplop Interaktif Fullscreen */
+        .env-box {
+            perspective: 1200px;
+        }
+        .env-flap {
+            transform-origin: top center;
+            transition: transform 0.78s cubic-bezier(0.34, 1.3, 0.64, 1);
+            clip-path: polygon(0 0, 100% 0, 50% 62%);
+        }
+        .env-box.opened .env-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .env-card-peek {
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.5s ease 0.2s;
+        }
+        .env-box.opened .env-card-peek {
+            transform: translateY(-88px);
+        }
+        .wax-seal-17 {
+            transition: transform 0.4s ease, opacity 0.35s ease;
+        }
+        .env-box.opened .wax-seal-17 {
+            transform: translate(-50%, -50%) scale(1.38);
+            opacity: 0;
+        }
+
+        /* Scroll Reveal (Intersection Observer) */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Canvas Confetti Fullscreen */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* Lock scroll saat amplop pembuka aktif */
+        body.lock-scroll {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="lock-scroll relative w-full">
+
+    <!-- Canvas Confetti Pink & Emas -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- ========================================================= -->
+    <!-- LAYAR 1: AMPLOP PEMBUKA INTERAKTIF (FULLSCREEN OVERLAY)   -->
+    <!-- ========================================================= -->
+    <section id="opening-screen" class="fixed inset-0 z-50 dot-grid-fullscreen flex flex-col items-center justify-between p-6 sm:p-10 text-center transition-all duration-700 ease-out overflow-hidden">
+        <!-- Stiker Mengambang Tersebar di Layar Fullscreen -->
+        <!-- Disco Ball Kiri Atas -->
+        <svg class="w-16 h-16 sm:w-24 sm:h-24 sticker animate-float-slow absolute top-4 left-4 sm:top-8 sm:left-10 opacity-95 pointer-events-none" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <line x1="40" y1="0" x2="40" y2="16" stroke="#d4af37" stroke-width="2" />
+            <circle cx="40" cy="44" r="24" fill="#fce4ec" stroke="#d4af37" stroke-width="2" />
+            <path d="M16 44 H64 M40 20 V68 M20 32 H60 M20 56 H60 M28 23 V65 M52 23 V65" stroke="#d4af37" stroke-width="1.2" opacity="0.85" />
+            <rect x="26" y="28" width="6" height="5" fill="#fff" opacity="0.85" />
+            <rect x="44" y="34" width="6" height="5" fill="#f48fb1" opacity="0.85" />
+            <rect x="34" y="48" width="7" height="5" fill="#fff" opacity="0.85" />
+        </svg>
+
+        <!-- Bintang Emas Kanan Atas -->
+        <svg class="w-14 h-14 sm:w-20 sm:h-20 sticker animate-float-slow absolute top-6 right-5 sm:top-10 sm:right-12 pointer-events-none" style="animation-delay: 0.9s;" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 6 L38.5 23.5 L57 24.5 L42.5 36 L47.5 54 L32 43.5 L16.5 54 L21.5 36 L7 24.5 L25.5 23.5 Z" fill="#f9d46d" stroke="#c59b27" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="51" cy="12" r="3.5" fill="#f48fb1" />
+        </svg>
+
+        <!-- Ceri Kiri Bawah -->
+        <svg class="w-14 h-14 sm:w-20 sm:h-20 sticker animate-float-slow absolute bottom-10 left-6 sm:bottom-14 sm:left-16 pointer-events-none" style="animation-delay: 1.4s;" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M22 38 C24 22, 34 14, 44 10 C38 20, 38 28, 42 38" stroke="#4d7c0f" stroke-width="2.5" stroke-linecap="round" fill="none" />
+            <ellipse cx="43" cy="12" rx="7" ry="3.5" transform="rotate(-22 43 12)" fill="#84cc16" />
+            <circle cx="21" cy="43" r="9" fill="#e11d48" />
+            <circle cx="18" cy="40" r="2.5" fill="#fda4af" />
+            <circle cx="42" cy="45" r="9" fill="#be123c" />
+            <circle cx="39" cy="42" r="2.5" fill="#fda4af" />
+        </svg>
+
+        <!-- Pita Pink & Emas Kanan Bawah -->
+        <svg class="w-14 h-14 sm:w-20 sm:h-20 sticker animate-float-slow absolute bottom-10 right-6 sm:bottom-14 sm:right-16 pointer-events-none" style="animation-delay: 0.5s;" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 32 L14 20 L18 42 Z" fill="#f48fb1" stroke="#d4af37" stroke-width="1.5" />
+            <path d="M32 32 L50 20 L46 42 Z" fill="#f48fb1" stroke="#d4af37" stroke-width="1.5" />
+            <path d="M27 36 L19 52 L26 49 L29 55 L32 38" fill="#f9d46d" stroke="#c59b27" stroke-width="1.2" />
+            <path d="M37 36 L45 52 L38 49 L35 55 L32 38" fill="#f9d46d" stroke="#c59b27" stroke-width="1.2" />
+            <circle cx="32" cy="32" r="5" fill="#d4af37" />
+        </svg>
+
+        <!-- Badge Atas -->
+        <div class="relative z-10 mt-2">
+            <span class="px-4 py-1.5 rounded-full bg-white/90 border border-amber-300 text-[11px] font-semibold tracking-[0.22em] uppercase text-pink-800 shadow-sm">
+                Issue No. 17 • Pink &amp; Gold
+            </span>
+        </div>
+
+        <!-- Tengah: Judul & Amplop Interaktif -->
+        <div class="my-auto relative z-10 w-full flex flex-col items-center px-2">
+            <p class="font-editorial italic text-3xl sm:text-5xl text-pink-800 mb-2">
+                Kamu Diundang!
+            </p>
+            <p class="text-xs sm:text-sm tracking-[0.25em] uppercase text-amber-700 font-semibold mb-8 sm:mb-10">
+                Ferlin Cerlinita Aryanto • Sweet Seventeen
+            </p>
+
+            <!-- Amplop Pink & Emas Interaktif -->
+            <div id="interactive-envelope" class="env-box relative w-[300px] sm:w-[400px] h-[205px] sm:h-[260px] cursor-pointer select-none mx-auto" role="button" tabindex="0" aria-label="Klik segel lilin 17 untuk membuka amplop undangan">
+                <!-- Belakang Amplop -->
+                <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-pink-200 via-pink-300 to-rose-300 border-2 border-amber-400 shadow-2xl"></div>
+
+                <!-- Kartu Undangan yang Meluncur Keluar -->
+                <div class="env-card-peek absolute left-4 right-4 top-4 bottom-4 rounded-xl bg-white border border-amber-300 shadow-md flex flex-col items-center justify-center p-4 z-10">
+                    <span class="text-[10px] sm:text-xs tracking-[0.24em] uppercase text-amber-600 font-bold">Sweet Seventeen</span>
+                    <span class="font-script text-4xl sm:text-5xl text-pink-700 leading-tight my-1">Ferlin's</span>
+                    <span class="text-xs sm:text-sm font-medium text-gray-500">Sabtu, 27 Februari 2027</span>
+                </div>
+
+                <!-- Sisi Depan Bawah & Samping Amplop -->
+                <div class="absolute inset-0 rounded-2xl overflow-hidden z-20 pointer-events-none">
+                    <div class="w-full h-full bg-gradient-to-t from-pink-300 via-pink-200 to-pink-100" style="clip-path: polygon(0 100%, 50% 45%, 100% 100%);"></div>
+                    <div class="w-full h-full bg-pink-200/90 absolute inset-0" style="clip-path: polygon(0 0, 48% 52%, 0 100%); border-right: 1px solid rgba(212,175,55,0.4);"></div>
+                    <div class="w-full h-full bg-pink-200/90 absolute inset-0" style="clip-path: polygon(100% 0, 52% 52%, 100% 100%); border-left: 1px solid rgba(212,175,55,0.4);"></div>
+                </div>
+
+                <!-- Tutup Amplop Atas -->
+                <div class="env-flap absolute top-0 left-0 right-0 h-[58%] rounded-t-2xl bg-gradient-to-b from-pink-300 to-pink-200 border-t-2 border-amber-400 z-20"></div>
+
+                <!-- Segel Lilin Emas "17" -->
+                <div class="wax-seal-17 absolute top-[54%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 border-2 border-white shadow-xl flex items-center justify-center">
+                    <span class="font-editorial font-bold text-xl sm:text-2xl text-white drop-shadow">17</span>
+                </div>
+            </div>
+
+            <!-- Tombol Buka Amplop -->
+            <button type="button" id="open-envelope-btn" class="mt-9 inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-white/95 border-2 border-amber-400 text-pink-800 text-xs sm:text-sm font-bold tracking-[0.16em] uppercase shadow-lg hover:bg-pink-50 hover:-translate-y-0.5 transition">
+                <i class="fa-regular fa-envelope-open text-amber-600 text-base"></i>
+                Klik Segel untuk Membuka Undangan
+            </button>
+        </div>
+
+        <!-- Footer Kecil Layar Pembuka -->
+        <p class="relative z-10 text-xs text-pink-900/75 font-medium">
+            Aroem Resto &amp; Ballroom Serpong • Sabtu, 27 Februari 2027
+        </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- LAYAR 2: HALAMAN UNDANGAN FULLSCREEN SCRAPBOOK/EDITORIAL  -->
+    <!-- ========================================================= -->
+    <main id="invitation-page" class="relative w-full min-h-screen opacity-0 pointer-events-none transition-opacity duration-700">
+
+        <!-- Dekorasi Stiker Mengambang Latar Belakang (Fullscreen) -->
+        <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+            <svg class="w-16 h-16 sm:w-24 sm:h-24 sticker animate-float-slow absolute top-24 left-3 sm:left-8 opacity-75" viewBox="0 0 80 80" fill="none">
+                <line x1="40" y1="0" x2="40" y2="14" stroke="#d4af37" stroke-width="2" />
+                <circle cx="40" cy="42" r="22" fill="#fce4ec" stroke="#d4af37" stroke-width="2" />
+                <path d="M18 42 H62 M40 20 V64 M22 32 H58 M22 52 H58" stroke="#d4af37" stroke-width="1.2" />
+            </svg>
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 sticker animate-float-slow absolute top-40 right-4 sm:right-12 opacity-80" style="animation-delay: 1.1s;" viewBox="0 0 64 64" fill="none">
+                <path d="M32 6 L38.5 23.5 L57 24.5 L42.5 36 L47.5 54 L32 43.5 L16.5 54 L21.5 36 L7 24.5 L25.5 23.5 Z" fill="#f9d46d" stroke="#c59b27" stroke-width="2" />
+            </svg>
+            <svg class="w-14 h-14 sm:w-20 sm:h-20 sticker animate-float-slow absolute bottom-28 left-4 sm:left-10 opacity-75" style="animation-delay: 1.8s;" viewBox="0 0 64 64" fill="none">
+                <path d="M22 38 C24 22, 34 14, 44 10 C38 20, 38 28, 42 38" stroke="#4d7c0f" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="21" cy="43" r="8.5" fill="#e11d48" />
+                <circle cx="42" cy="45" r="8.5" fill="#be123c" />
+            </svg>
+            <svg class="w-12 h-12 sm:w-18 sm:h-18 sticker animate-float-slow absolute bottom-44 right-4 sm:right-10 opacity-75" style="animation-delay: 0.7s;" viewBox="0 0 64 64" fill="none">
+                <path d="M32 32 L14 20 L18 42 Z" fill="#f48fb1" stroke="#d4af37" stroke-width="1.5" />
+                <path d="M32 32 L50 20 L46 42 Z" fill="#f48fb1" stroke="#d4af37" stroke-width="1.5" />
+                <circle cx="32" cy="32" r="5" fill="#d4af37" />
+            </svg>
+        </div>
+
+        <!-- Navbar Mengambang Full-Width -->
+        <header class="sticky top-0 z-30 w-full bg-white/80 backdrop-blur-md border-b border-amber-300/60 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
+                <button type="button" id="reopen-envelope-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-pink-50 hover:bg-pink-100 border border-amber-300 text-pink-800 text-xs font-semibold transition">
+                    <i class="fa-solid fa-envelope text-amber-600"></i>
+                    <span class="hidden sm:inline">Buka Ulang Amplop</span>
+                    <span class="sm:hidden">Amplop</span>
+                </button>
+
+                <span class="font-script text-2xl sm:text-3xl gold-text select-none">Ferlin's 17th</span>
+
+                <!-- Pemutar Musik Piringan Hitam (Vinyl Record Player) -->
+                <button type="button" id="vinyl-toggle" class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-50 to-amber-50/80 border border-amber-300/90 hover:shadow-md transition cursor-pointer" aria-pressed="false" aria-label="Putar atau jeda musik ulang tahun">
+                    <span class="w-8 h-8 rounded-full bg-gray-900 border-2 border-amber-400 flex items-center justify-center vinyl-disc shadow" id="vinyl-disc">
+                        <span class="w-3 h-3 rounded-full bg-pink-400 border border-amber-200 flex items-center justify-center">
+                            <span class="w-1 h-1 rounded-full bg-gray-900"></span>
+                        </span>
+                    </span>
+                    <span class="text-left leading-tight hidden sm:block">
+                        <span id="vinyl-status-text" class="block text-[11px] font-bold text-pink-800">Putar Musik</span>
+                        <span id="vinyl-sub-text" class="block text-[9px] text-amber-700 font-medium">Sweet 17 Chime • Mati</span>
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Konten Utama Fullscreen -->
+        <div class="relative z-10 w-full">
+
+            <!-- HERO SECTION FULL-WIDTH -->
+            <section class="w-full py-14 sm:py-24 px-4 sm:px-8 text-center">
+                <div class="max-w-4xl mx-auto reveal-item is-visible">
+                    <span class="inline-block px-4 py-1.5 rounded-full bg-white/90 border border-amber-300 text-[11px] font-bold tracking-[0.25em] uppercase text-amber-700 shadow-sm mb-4">
+                        Sweet Seventeen Birthday Celebration
+                    </span>
+
+                    <h1 class="font-script text-7xl sm:text-8xl md:text-9xl gold-text leading-none my-2">
+                        Ferlin's
+                    </h1>
+
+                    <div class="inline-block mt-3 px-6 py-2 rounded-full bg-pink-100/90 border border-amber-300 shadow-sm">
+                        <p class="font-editorial font-bold text-lg sm:text-2xl text-pink-900 tracking-wide">
+                            Ferlin Cerlinita Aryanto
+                        </p>
+                    </div>
+
+                    <p class="text-sm sm:text-base md:text-lg text-gray-700 max-w-2xl mx-auto mt-6 leading-relaxed">
+                        Dengan penuh kebahagiaan, aku mengundangmu untuk hadir dan merayakan malam spesial ulang tahunku yang ke-17. Mari berbagi tawa, kilau bintang, dan menciptakan kenangan manis bersama!
+                    </p>
+
+                    <!-- Blok Tanggal Editorial -->
+                    <div class="mt-10 max-w-xl mx-auto grid grid-cols-3 items-center divide-x divide-amber-300/80 bg-white/90 backdrop-blur-sm border-2 border-amber-300/80 rounded-3xl py-5 px-4 shadow-lg">
+                        <div class="text-center px-2">
+                            <span class="block text-xs sm:text-sm font-bold tracking-[0.18em] uppercase text-pink-700">SABTU</span>
+                            <span class="block text-[11px] sm:text-xs text-gray-500 mt-0.5">18.30 WIB</span>
+                        </div>
+                        <div class="text-center px-2">
+                            <span class="font-editorial font-bold text-4xl sm:text-6xl gold-text leading-none">27</span>
+                        </div>
+                        <div class="text-center px-2">
+                            <span class="block text-sm sm:text-base font-bold tracking-[0.14em] uppercase text-pink-800">FEBRUARI</span>
+                            <span class="block text-xs sm:text-sm font-semibold text-amber-700 mt-0.5">2027</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Tambah ke Google Calendar -->
+                    <div class="mt-8">
+                        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Sweet+Seventeen+Ferlin+Cerlinita+Aryanto&dates=20270227T113000Z/20270227T153000Z&details=Merayakan+ulang+tahun+ke-17+Ferlin+Cerlinita+Aryanto.+Dresscode:+Kemeja/Kaos/Dress+Putih.&location=Aroem+Resto+%26+Ballroom+Serpong"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-pink-50 border-2 border-amber-400 text-pink-900 font-bold text-xs sm:text-sm tracking-wider uppercase shadow-md hover:-translate-y-0.5 transition">
+                            <i class="fa-regular fa-calendar-plus text-amber-600 text-base"></i>
+                            Tambah ke Kalender
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BAND COUNTDOWN TIMER FULL-WIDTH -->
+            <section class="w-full py-12 sm:py-16 px-4 sm:px-8 bg-pink-100/70 backdrop-blur-sm border-y border-amber-300/60" aria-label="Hitung Mundur Sweet Seventeen">
+                <div class="max-w-4xl mx-auto text-center reveal-item">
+                    <p class="text-xs font-bold tracking-[0.25em] uppercase text-amber-700 mb-6">
+                        <i class="fa-regular fa-hourglass-half mr-1.5"></i>
+                        Hitung Mundur Menuju 27 Februari 2027 • 18.30 WIB
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+                        <div class="bg-white/95 border-2 border-amber-300/80 rounded-3xl py-6 px-3 shadow-md">
+                            <span id="cd-days" class="block font-editorial font-bold text-4xl sm:text-5xl text-pink-800">00</span>
+                            <span class="text-xs font-semibold uppercase tracking-widest text-gray-500 mt-1 block">Hari</span>
+                        </div>
+                        <div class="bg-white/95 border-2 border-amber-300/80 rounded-3xl py-6 px-3 shadow-md">
+                            <span id="cd-hours" class="block font-editorial font-bold text-4xl sm:text-5xl text-pink-800">00</span>
+                            <span class="text-xs font-semibold uppercase tracking-widest text-gray-500 mt-1 block">Jam</span>
+                        </div>
+                        <div class="bg-white/95 border-2 border-amber-300/80 rounded-3xl py-6 px-3 shadow-md">
+                            <span id="cd-minutes" class="block font-editorial font-bold text-4xl sm:text-5xl text-pink-800">00</span>
+                            <span class="text-xs font-semibold uppercase tracking-widest text-gray-500 mt-1 block">Menit</span>
+                        </div>
+                        <div class="bg-white/95 border-2 border-amber-300/80 rounded-3xl py-6 px-3 shadow-md">
+                            <span id="cd-seconds" class="block font-editorial font-bold text-4xl sm:text-5xl gold-text pulse-second">00</span>
+                            <span class="text-xs font-semibold uppercase tracking-widest text-gray-500 mt-1 block">Detik</span>
+                        </div>
+                    </div>
+                    <p id="cd-done-msg" class="hidden mt-5 text-sm sm:text-base font-semibold text-pink-800">
+                        Waktunya merayakan! Selamat Ulang Tahun ke-17, Ferlin! ✨
+                    </p>
+                </div>
+            </section>
+
+            <!-- SECTION DETAIL ACARA, DRESSCODE & PETA LOKASI -->
+            <section class="w-full py-14 sm:py-20 px-4 sm:px-8">
+                <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+                    <!-- Kolom Kiri: Info Waktu & Dresscode -->
+                    <div class="lg:col-span-5 flex flex-col gap-6">
+                        <div class="reveal-item bg-white/95 border-2 border-amber-300/80 rounded-3xl p-6 sm:p-8 shadow-md flex-1 flex flex-col justify-center">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-amber-300 flex items-center justify-center text-pink-700 shrink-0">
+                                    <i class="fa-regular fa-clock text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-700">Waktu &amp; Tempat</p>
+                                    <h2 class="font-editorial font-bold text-xl text-pink-900">Detail Acara</h2>
+                                </div>
+                            </div>
+                            <ul class="space-y-3 text-sm text-gray-700">
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-regular fa-calendar text-pink-600 mt-1"></i>
+                                    <span><strong>Hari/Tanggal:</strong> Sabtu, 27 Februari 2027</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-regular fa-clock text-pink-600 mt-1"></i>
+                                    <span><strong>Waktu:</strong> 18.30 WIB – Selesai</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-location-dot text-pink-600 mt-1"></i>
+                                    <span><strong>Lokasi:</strong> Aroem Resto &amp; Ballroom Serpong</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="reveal-item bg-white/95 border-2 border-amber-300/80 rounded-3xl p-6 sm:p-8 text-center shadow-md">
+                            <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-amber-700 mb-2">
+                                Dresscode • Gaya Busana
+                            </p>
+                            <p class="font-editorial font-bold text-xl sm:text-2xl text-pink-900">
+                                Kemeja / Kaos / Dress Putih
+                            </p>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-2">
+                                Kenakan nuansa putih bersih dengan sentuhan aksesori <span class="text-pink-700 font-semibold">pink &amp; emas</span> ✨
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Peta Lokasi Google Maps -->
+                    <div class="lg:col-span-7 reveal-item bg-white/95 border-2 border-amber-300/80 rounded-3xl p-5 sm:p-7 shadow-md flex flex-col">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-700">Peta Lokasi</p>
+                                <h2 class="font-editorial font-bold text-xl sm:text-2xl text-pink-900">
+                                    Aroem Resto &amp; Ballroom Serpong
+                                </h2>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl overflow-hidden border border-amber-300/80 shadow-inner bg-pink-50 flex-1 min-h-[260px] sm:min-h-[300px]">
+                            <iframe
+                                title="Peta Aroem Resto & Ballroom Serpong"
+                                src="https://maps.google.com/maps?q=Aroem%20Resto%20%26%20Ballroom%20Serpong&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                                class="w-full h-full min-h-[260px] sm:min-h-[300px] border-0"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+                        </div>
+
+                        <a href="https://www.google.com/maps/search/?api=1&query=Aroem+Resto+%26+Ballroom+Serpong"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="mt-4 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-pink-50 hover:bg-pink-100 border border-amber-400 text-pink-900 font-bold text-xs sm:text-sm tracking-wide transition">
+                            <i class="fa-solid fa-map-location-dot text-amber-600"></i>
+                            Buka Peta di Google Maps
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+
+            <div class="max-w-5xl mx-auto px-4 sm:px-8">
+                <div class="scrapbook-divider"></div>
+            </div>
+
+            <!-- SECTION RSVP & KIRIM UCAPAN INTERAKTIF -->
+            <section class="w-full py-14 sm:py-20 px-4 sm:px-8">
+                <div class="max-w-4xl mx-auto reveal-item bg-white/95 border-2 border-amber-300/90 rounded-3xl p-6 sm:p-10 shadow-xl">
+                    <div class="text-center mb-8">
+                        <span class="inline-block px-4 py-1 rounded-full bg-pink-100 text-pink-800 text-[11px] font-bold tracking-[0.2em] uppercase mb-2">
+                            RSVP &amp; Ucapan
+                        </span>
+                        <h2 class="font-editorial font-bold text-2xl sm:text-4xl text-pink-900">
+                            Konfirmasi Kehadiran &amp; Kirim Ucapan
+                        </h2>
+                        <p class="text-xs sm:text-sm text-gray-600 mt-2">
+                            Kehadiran dan doa terbaikmu akan membuat perayaan ini semakin berkesan!
+                        </p>
+                    </div>
+
+                    <form id="rsvp-form" class="space-y-4 text-left">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="rsvp-name" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                    Nama Lengkap<span class="text-rose-600">*</span>
+                                </label>
+                                <input
+                                    id="rsvp-name"
+                                    type="text"
+                                    required
+                                    placeholder="Tulis nama lengkapmu..."
+                                    class="w-full px-4 py-3 rounded-2xl border border-pink-200 focus:border-amber-400 focus:ring-2 focus:ring-pink-200 outline-none text-sm bg-pink-50/40 transition"
+                                >
+                            </div>
+                            <div>
+                                <span class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                    Konfirmasi Kehadiran<span class="text-rose-600">*</span>
+                                </span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <label class="flex items-center gap-2 p-3 rounded-2xl border border-pink-200 bg-pink-50/50 hover:bg-pink-100/70 cursor-pointer transition text-xs font-semibold text-pink-950">
+                                        <input type="radio" name="attendance" value="Hadir" checked class="accent-pink-600">
+                                        <span>Pasti Hadir!</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-3 rounded-2xl border border-pink-200 bg-pink-50/50 hover:bg-pink-100/70 cursor-pointer transition text-xs font-semibold text-gray-700">
+                                        <input type="radio" name="attendance" value="Tidak Bisa Hadir" class="accent-pink-600">
+                                        <span>Berhalangan</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="rsvp-note" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                Ucapan &amp; Doa untuk Ferlin
+                            </label>
+                            <textarea
+                                id="rsvp-note"
+                                rows="3"
+                                placeholder="Tulis ucapan manis dan doa terbaik untuk ulang tahun ke-17 Ferlin..."
+                                class="w-full px-4 py-3 rounded-2xl border border-pink-200 focus:border-amber-400 focus:ring-2 focus:ring-pink-200 outline-none text-sm bg-pink-50/40 transition resize-none"
+                            ></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <button
+                                type="submit"
+                                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-600 via-pink-500 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold text-xs sm:text-sm tracking-wider uppercase shadow-lg shadow-pink-500/25 hover:-translate-y-0.5 transition-all">
+                                <i class="fa-regular fa-paper-plane mr-1.5"></i>
+                                Kirim Ucapan &amp; RSVP
+                            </button>
+
+                            <a href="https://wa.me/6281234567890?text=Halo%20Ferlin!%20Aku%20konfirmasi%20hadir%20di%20acara%20Sweet%20Seventeen%20kamu%20tanggal%2027%20Februari%202027%20ya!"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm tracking-wider uppercase shadow-lg shadow-emerald-600/20 hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                Konfirmasi via WhatsApp
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Pesan Konfirmasi RSVP -->
+                    <div id="rsvp-confirmation" class="hidden mt-5 p-4 rounded-2xl bg-pink-50 border border-amber-400 text-sm text-pink-950 space-y-1"></div>
+
+                    <!-- Daftar Ucapan Tamu -->
+                    <div class="mt-8">
+                        <h3 class="text-xs font-bold tracking-[0.2em] uppercase text-amber-700 mb-3">
+                            Ucapan Terbaru dari Teman-Teman
+                        </h3>
+                        <div id="guest-notes-list" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                            <div class="p-4 rounded-2xl bg-pink-50/70 border border-pink-100 text-sm">
+                                <p class="font-bold text-pink-800">Nadia • <span class="font-normal text-amber-700">Hadir</span></p>
+                                <p class="text-gray-700 mt-1">Selamat Sweet Seventeen Ferlin! Semoga panjang umur, sehat selalu, dan sampai ketemu tanggal 27 Februari dengan dress putih ✨</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FOOTER FULL-WIDTH -->
+            <footer class="w-full py-10 px-4 text-center border-t border-amber-300/60 bg-white/75 backdrop-blur-sm">
+                <p class="font-script text-4xl sm:text-5xl gold-text">Ferlin Cerlinita Aryanto</p>
+                <p class="text-xs sm:text-sm text-pink-900/75 font-medium mt-1">
+                    Sweet Seventeen • Sabtu, 27 Februari 2027 • Aroem Resto &amp; Ballroom Serpong
+                </p>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            /* =========================================================
+               1. CONFETTI PINK & EMAS
+               ========================================================= */
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            const confettiList = [];
+            let rafId = null;
+
+            function resizeConfetti() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener("resize", resizeConfetti);
+            resizeConfetti();
+
+            const palette = ["#f48fb1", "#f8bbd0", "#ec4899", "#d4af37", "#f7dc88", "#ffffff"];
+
+            function burstConfetti(total = 130, originX = canvas.width * 0.5, originY = canvas.height * 0.45) {
+                for (let i = 0; i < total; i++) {
+                    confettiList.push({
+                        x: originX + (Math.random() - 0.5) * 160,
+                        y: originY + (Math.random() - 0.5) * 60,
+                        vx: (Math.random() - 0.5) * 12,
+                        vy: -Math.random() * 12 - 3,
+                        w: Math.random() * 8 + 4,
+                        h: Math.random() * 5 + 3,
+                        color: palette[Math.floor(Math.random() * palette.length)],
+                        angle: Math.random() * 360,
+                        vAngle: (Math.random() - 0.5) * 10,
+                        alpha: 1
+                    });
+                }
+                if (!rafId) renderConfetti();
+            }
+
+            function renderConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = confettiList.length - 1; i >= 0; i--) {
+                    const p = confettiList[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.24;
+                    p.angle += p.vAngle;
+                    p.alpha -= 0.008;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+
+                    if (p.alpha <= 0 || p.y > canvas.height + 24) {
+                        confettiList.splice(i, 1);
+                    }
+                }
+                if (confettiList.length > 0) {
+                    rafId = requestAnimationFrame(renderConfetti);
+                } else {
+                    rafId = null;
+                }
+            }
+
+            /* =========================================================
+               2. AMPLOP INTERAKTIF (BUKA & TUTUP ULANG)
+               ========================================================= */
+            const envelopeEl = document.getElementById("interactive-envelope");
+            const openBtn = document.getElementById("open-envelope-btn");
+            const reopenBtn = document.getElementById("reopen-envelope-btn");
+            const openingScreen = document.getElementById("opening-screen");
+            const invitationPage = document.getElementById("invitation-page");
+
+            function openEnvelopeSequence() {
+                if (envelopeEl.classList.contains("opened")) return;
+                envelopeEl.classList.add("opened");
+
+                const rect = envelopeEl.getBoundingClientRect();
+                setTimeout(() => {
+                    burstConfetti(150, rect.left + rect.width / 2, rect.top + rect.height / 2);
+                }, 350);
+
+                setTimeout(() => {
+                    openingScreen.classList.add("opacity-0", "pointer-events-none");
+                    invitationPage.classList.remove("opacity-0", "pointer-events-none");
+                    document.body.classList.remove("lock-scroll");
+                    window.scrollTo({ top: 0, behavior: "instant" });
+                }, 1150);
+            }
+
+            function reopenEnvelopeSequence() {
+                envelopeEl.classList.remove("opened");
+                invitationPage.classList.add("opacity-0", "pointer-events-none");
+                openingScreen.classList.remove("opacity-0", "pointer-events-none");
+                document.body.classList.add("lock-scroll");
+            }
+
+            envelopeEl.addEventListener("click", openEnvelopeSequence);
+            openBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openEnvelopeSequence();
+            });
+            envelopeEl.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openEnvelopeSequence();
+                }
+            });
+            reopenBtn.addEventListener("click", reopenEnvelopeSequence);
+
+            /* =========================================================
+               3. PIRINGAN HITAM (WEB AUDIO API CHIME MELODY)
+               ========================================================= */
+            const vinylBtn = document.getElementById("vinyl-toggle");
+            const vinylDisc = document.getElementById("vinyl-disc");
+            const vinylStatusText = document.getElementById("vinyl-status-text");
+            const vinylSubText = document.getElementById("vinyl-sub-text");
+
+            let audioCtx = null;
+            let isPlayingMusic = false;
+            let noteTimer = null;
+            let noteStep = 0;
+
+            const chimeNotes = [523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 880.00, 783.99];
+
+            function playChimeNote(freq) {
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    if (!audioCtx) {
+                        audioCtx = new AudioContextClass();
+                    }
+                    if (audioCtx.state === "suspended") {
+                        audioCtx.resume();
+                    }
+
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.7);
+                } catch (err) {
+                    console.warn("Web Audio tidak tersedia:", err);
+                }
+            }
+
+            function startMusicLoop() {
+                isPlayingMusic = true;
+                vinylBtn.setAttribute("aria-pressed", "true");
+                vinylDisc.classList.add("playing");
+                if (vinylStatusText) vinylStatusText.textContent = "Musik Aktif";
+                if (vinylSubText) vinylSubText.textContent = "Sweet 17 Chime • Nyala";
+
+                playChimeNote(chimeNotes[noteStep % chimeNotes.length]);
+                noteStep++;
+
+                noteTimer = setInterval(() => {
+                    if (!isPlayingMusic) return;
+                    playChimeNote(chimeNotes[noteStep % chimeNotes.length]);
+                    noteStep++;
+                }, 620);
+            }
+
+            function stopMusicLoop() {
+                isPlayingMusic = false;
+                vinylBtn.setAttribute("aria-pressed", "false");
+                vinylDisc.classList.remove("playing");
+                if (vinylStatusText) vinylStatusText.textContent = "Putar Musik";
+                if (vinylSubText) vinylSubText.textContent = "Sweet 17 Chime • Mati";
+                if (noteTimer) {
+                    clearInterval(noteTimer);
+                    noteTimer = null;
+                }
+            }
+
+            vinylBtn.addEventListener("click", () => {
+                if (isPlayingMusic) {
+                    stopMusicLoop();
+                } else {
+                    startMusicLoop();
+                }
+            });
+
+            /* =========================================================
+               4. SCROLL REVEAL (INTERSECTION OBSERVER)
+               ========================================================= */
+            const revealItems = document.querySelectorAll(".reveal-item");
+            if ("IntersectionObserver" in window) {
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add("is-visible");
+                            }
+                        });
+                    },
+                    { threshold: 0.12 }
+                );
+                revealItems.forEach((el) => observer.observe(el));
+            } else {
+                revealItems.forEach((el) => el.classList.add("is-visible"));
+            }
+
+            /* =========================================================
+               5. COUNTDOWN TIMER KE 2027-02-27T18:30:00+07:00
+               ========================================================= */
+            const targetTime = new Date("2027-02-27T18:30:00+07:00").getTime();
+            const cdDays = document.getElementById("cd-days");
+            const cdHours = document.getElementById("cd-hours");
+            const cdMinutes = document.getElementById("cd-minutes");
+            const cdSeconds = document.getElementById("cd-seconds");
+            const cdDoneMsg = document.getElementById("cd-done-msg");
+
+            function twoDigits(n) {
+                return n < 10 ? "0" + n : String(n);
+            }
+
+            function tickCountdown() {
+                try {
+                    const diff = targetTime - Date.now();
+                    if (diff <= 0) {
+                        cdDays.textContent = "00";
+                        cdHours.textContent = "00";
+                        cdMinutes.textContent = "00";
+                        cdSeconds.textContent = "00";
+                        cdDoneMsg.classList.remove("hidden");
+                        return;
+                    }
+
+                    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                    const m = Math.floor((diff / (1000 * 60)) % 60);
+                    const s = Math.floor((diff / 1000) % 60);
+
+                    cdDays.textContent = twoDigits(d);
+                    cdHours.textContent = twoDigits(h);
+                    cdMinutes.textContent = twoDigits(m);
+                    cdSeconds.textContent = twoDigits(s);
+                } catch (err) {
+                    console.error("Countdown error:", err);
+                }
+            }
+
+            tickCountdown();
+            setInterval(tickCountdown, 1000);
+
+            /* =========================================================
+               6. FORM RSVP & KIRIM UCAPAN INTERAKTIF
+               ========================================================= */
+            const rsvpForm = document.getElementById("rsvp-form");
+            const rsvpNameInput = document.getElementById("rsvp-name");
+            const rsvpNoteInput = document.getElementById("rsvp-note");
+            const rsvpConfirmation = document.getElementById("rsvp-confirmation");
+            const guestNotesList = document.getElementById("guest-notes-list");
+
+            rsvpForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const name = rsvpNameInput.value.trim();
+                const choiceInput = rsvpForm.querySelector('input[name="attendance"]:checked');
+                const choice = choiceInput ? choiceInput.value : "Hadir";
+                const note = rsvpNoteInput.value.trim();
+
+                if (!name) return;
+
+                rsvpConfirmation.classList.remove("hidden");
+                rsvpConfirmation.innerHTML = "";
+
+                const titleP = document.createElement("p");
+                titleP.className = "font-bold text-pink-800";
+                titleP.textContent = "Terima kasih, " + name + "! ✨";
+
+                const statusP = document.createElement("p");
+                statusP.className = "text-gray-700";
+                statusP.textContent = "Status kehadiran: " + choice;
+
+                rsvpConfirmation.appendChild(titleP);
+                rsvpConfirmation.appendChild(statusP);
+
+                if (note) {
+                    const noteP = document.createElement("p");
+                    noteP.className = "italic text-amber-800";
+                    noteP.textContent = '"' + note + '"';
+                    rsvpConfirmation.appendChild(noteP);
+
+                    const card = document.createElement("div");
+                    card.className = "p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-sm";
+
+                    const cardAuthor = document.createElement("p");
+                    cardAuthor.className = "font-bold text-pink-800";
+                    cardAuthor.textContent = name + " • ";
+                    const badgeSpan = document.createElement("span");
+                    badgeSpan.className = "font-normal text-amber-700";
+                    badgeSpan.textContent = choice;
+                    cardAuthor.appendChild(badgeSpan);
+
+                    const cardBody = document.createElement("p");
+                    cardBody.className = "text-gray-700 mt-1";
+                    cardBody.textContent = note;
+
+                    card.appendChild(cardAuthor);
+                    card.appendChild(cardBody);
+                    guestNotesList.prepend(card);
+                }
+
+                const formRect = rsvpForm.getBoundingClientRect();
+                burstConfetti(105, formRect.left + formRect.width / 2, formRect.top + 30);
+
+                rsvpForm.reset();
+            });
+        })();
+    </script>
+</body>
+</html>
+```
